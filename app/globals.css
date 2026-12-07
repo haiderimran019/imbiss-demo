@@ -1,26 +1,71 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Brand colours. Change these to re-theme the whole site. */
+@theme {
+  --color-teal: #5e7f86; /* logo teal: hero, photo backdrops, active tabs */
+  --color-teal-deep: #46636a; /* teal surfaces that carry small cream text */
+  --color-teal-dark: #2f474d; /* header, footer, hovers, teal text on light */
+  --color-teal-soft: #dfe8e9; /* light teal tint for chips and panels */
+  --color-cream: #f3eee3; /* page background, text on dark */
+  --color-paper: #fffdf8; /* cards on the cream page */
+  --color-ink: #0f1a1c; /* body text, buttons, dark bands */
+  --color-cheese: #f2b544; /* highlight: badges, banner, rewards */
+  --color-chipotle: #c2410c; /* prices and "spicy" tags (AA on paper) */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --animate-bump: bump 350ms ease-out;
+  --animate-slide-up: slide-up 300ms ease-out;
+  --animate-stamp: stamp 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  @keyframes bump {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.35); }
+    100% { transform: scale(1); }
+  }
+  @keyframes slide-up {
+    from { transform: translateY(120%); }
+    to { transform: translateY(0); }
+  }
+  @keyframes stamp {
+    0% { transform: scale(1.8) rotate(-12deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
   }
 }
 
+/* Fonts come from next/font (see app/layout.tsx); "inline" makes the
+   utilities read the variables where the font classes are set. */
+@theme inline {
+  --font-display: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+.menu-section {
+  scroll-margin-top: calc(var(--chrome-h, 92px) + 72px);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
 }
