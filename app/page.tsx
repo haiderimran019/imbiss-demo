@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BranchCards } from "@/components/BranchCards";
 import { InstagramIcon } from "@/components/InstagramIcon";
+import { Reviews } from "@/components/Reviews";
 import { BRAND, INSTAGRAM } from "@/lib/config";
 
 export default function HomePage() {
@@ -55,6 +56,8 @@ export default function HomePage() {
         <p className="mb-6 mt-1 text-ink/70">Pick your nearest branch and order for pickup or delivery.</p>
         <BranchCards />
       </section>
+
+      <Reviews />
 
       {/* How it works */}
       <section className="bg-ink py-12 text-cream" aria-labelledby="how-title">
