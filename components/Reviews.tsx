@@ -44,7 +44,7 @@ export function Reviews() {
         </div>
       </div>
 
-      <ul className="no-scrollbar mx-auto mt-5 flex max-w-6xl snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2">
+      <ul className="no-scrollbar mx-auto mt-5 flex max-w-6xl scroll-px-4 snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2">
         {REVIEWS.map((r) => (
           <li
             key={r.name + r.when}
