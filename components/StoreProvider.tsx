@@ -2,17 +2,9 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { BRANCHES, type Branch } from "@/lib/config";
-import type { MenuItem, MenuOption } from "@/data/menu";
+import { MENU, type MenuItem, type MenuOption } from "@/data/menu";
+import { lineKey, restoreLines, toLine, type CartLine } from "@/lib/cart";
 import { storageGet, storageSet } from "@/lib/utils";
-
-export type CartLine = {
-  key: string;
-  itemId: string;
-  name: string;
-  option?: string;
-  unitPrice: number;
-  qty: number;
-};
 
 type Store = {
   hydrated: boolean;
@@ -37,10 +29,6 @@ const StoreContext = createContext<Store | null>(null);
 const CART_KEY = "imbiss-demo:cart";
 const BRANCH_KEY = "imbiss-demo:branch";
 
-export function lineKey(itemId: string, optionLabel: string) {
-  return `${itemId}::${optionLabel}`;
-}
-
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const [branchId, setBranchIdState] = useState<string | null>(null);
@@ -51,8 +39,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // Load saved cart + branch after mount (localStorage is browser-only).
   useEffect(() => {
-    const savedLines = storageGet<CartLine[]>(CART_KEY, []);
-    setLines(Array.isArray(savedLines) ? savedLines : []);
+    setLines(restoreLines(storageGet<unknown>(CART_KEY, []), MENU));
     setBranchIdState(storageGet<string | null>(BRANCH_KEY, null));
     setHydrated(true);
   }, []);
@@ -71,17 +58,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setLines((prev) => {
       const existing = prev.find((l) => l.key === key);
       if (existing) return prev.map((l) => (l.key === key ? { ...l, qty: l.qty + 1 } : l));
-      return [
-        ...prev,
-        {
-          key,
-          itemId: item.id,
-          name: item.name,
-          option: item.options.length > 1 ? option.label : undefined,
-          unitPrice: option.price,
-          qty: 1,
-        },
-      ];
+      return [...prev, toLine(item, option, 1)];
     });
     setBump((b) => b + 1);
   }, []);

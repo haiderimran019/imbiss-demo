@@ -2,6 +2,9 @@
 
 import { useEffect, useId, useRef } from "react";
 
+// Open sheets, oldest first. The branch picker can open on top of the cart.
+const openSheets: string[] = [];
+
 type SheetProps = {
   open: boolean;
   onClose: () => void;
@@ -12,7 +15,8 @@ type SheetProps = {
 
 /**
  * Slide-up sheet on phones, slide-in panel from the right on desktop.
- * Closes on Escape and backdrop click; locks page scroll while open.
+ * Closes on Escape (top sheet first) and backdrop click; locks page scroll
+ * while any sheet is open.
  */
 export function Sheet({ open, onClose, title, children, footer }: SheetProps) {
   const titleId = useId();
@@ -22,21 +26,22 @@ export function Sheet({ open, onClose, title, children, footer }: SheetProps) {
   useEffect(() => {
     if (!open) return;
     returnFocusRef.current = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
+    openSheets.push(titleId);
     document.body.style.overflow = "hidden";
     const t = window.setTimeout(() => panelRef.current?.focus(), 30);
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape" && openSheets.at(-1) === titleId) onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => {
       window.clearTimeout(t);
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previousOverflow;
+      openSheets.splice(openSheets.indexOf(titleId), 1);
+      if (openSheets.length === 0) document.body.style.overflow = "";
       returnFocusRef.current?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open, onClose, titleId]);
 
   return (
     <div
@@ -54,9 +59,9 @@ export function Sheet({ open, onClose, title, children, footer }: SheetProps) {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`absolute inset-x-0 bottom-0 flex max-h-[92dvh] flex-col rounded-t-3xl bg-cream text-ink shadow-2xl outline-none transition-transform duration-300 ease-out
+        className={`absolute inset-x-0 bottom-0 flex max-h-[92dvh] flex-col rounded-t-3xl bg-cream text-ink outline-none transition-transform duration-300 ease-out
           md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[440px] md:rounded-none md:rounded-l-3xl
-          ${open ? "translate-y-0 md:translate-x-0" : "translate-y-full md:translate-y-0 md:translate-x-full"}`}
+          ${open ? "translate-y-0 shadow-2xl md:translate-x-0" : "translate-y-full md:translate-y-0 md:translate-x-full"}`}
       >
         <div className="mx-auto mt-2 h-1.5 w-12 rounded-full bg-ink/20 md:hidden" aria-hidden />
         <div className="flex items-center justify-between gap-4 px-5 pb-3 pt-3 md:pt-6">

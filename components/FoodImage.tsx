@@ -31,13 +31,11 @@ export function FoodImage({ src, alt, emoji, className = "" }: Props) {
     <div className={`relative overflow-hidden bg-gradient-to-br from-teal to-teal-dark ${className}`}>
       <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-cream/10" aria-hidden />
       <div className="absolute -bottom-8 -left-4 h-28 w-28 rounded-full bg-ink/10" aria-hidden />
-      {(
-        <div className="absolute inset-0 grid place-items-center" role="img" aria-label={`${alt} (photo coming soon)`}>
-          <span className="text-6xl drop-shadow-lg" aria-hidden>
-            {emoji}
-          </span>
-        </div>
-      )}
+      <div className="absolute inset-0 grid place-items-center" role="img" aria-label={`${alt} (photo coming soon)`}>
+        <span className="text-6xl drop-shadow-lg" aria-hidden>
+          {emoji}
+        </span>
+      </div>
     </div>
   );
 }
