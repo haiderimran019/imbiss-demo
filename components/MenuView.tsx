@@ -1,13 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { MENU, MENU_NOTE } from "@/data/menu";
+import { searchMenu, searchWords } from "@/lib/search";
 import { MenuItemCard } from "./MenuItemCard";
 import { useStore } from "./StoreProvider";
 
 export function MenuView() {
   const { hydrated, branch, setPickerOpen } = useStore();
-  const [active, setActive] = useState(MENU[0].id);
+  const [query, setQuery] = useState("");
+  const shown = useMemo(() => searchMenu(MENU, query), [query]);
+  const searching = searchWords(query).length > 0;
+  const found = shown.reduce((n, c) => n + c.items.length, 0);
+  const [inView, setActive] = useState(MENU[0].id);
+  const active = shown.some((c) => c.id === inView) ? inView : shown[0]?.id;
   const tabsRef = useRef<HTMLDivElement>(null);
 
   // Ask for a branch before ordering.
@@ -24,12 +30,12 @@ export function MenuView() {
       },
       { rootMargin: "-140px 0px -60% 0px" },
     );
-    MENU.forEach((c) => {
+    shown.forEach((c) => {
       const el = document.getElementById(c.id);
       if (el) observer.observe(el);
     });
     return () => observer.disconnect();
-  }, []);
+  }, [shown]);
 
   // Keep the active tab visible in the scrolling tab bar.
   useEffect(() => {
@@ -41,7 +47,7 @@ export function MenuView() {
     <>
       <div className="sticky z-30 border-b border-ink/10 bg-cream/95 backdrop-blur" style={{ top: "var(--chrome-h, 92px)" }}>
         <nav ref={tabsRef} aria-label="Menu categories" className="no-scrollbar mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 py-3">
-          {MENU.map((c) => (
+          {shown.map((c) => (
             <a
               key={c.id}
               href={`#${c.id}`}
@@ -75,7 +81,26 @@ export function MenuView() {
           <span className="block text-xs text-ink/60">{MENU_NOTE}</span>
         </p>
 
-        {MENU.map((c) => (
+        <div className="mb-5">
+          <label htmlFor="menu-search" className="text-sm font-semibold">
+            Search the menu
+          </label>
+          <input
+            id="menu-search"
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Try wings, mushroom or spicy"
+            autoComplete="off"
+            maxLength={60}
+            className="mt-1 block w-full max-w-md rounded-full border-2 border-ink/15 bg-white px-5 py-2.5 text-base text-ink placeholder:text-ink/60 focus:border-ink focus:outline-none"
+          />
+          <p className="mt-2 min-h-5 text-sm text-ink/75" aria-live="polite">
+            {searching && (found > 0 ? `${found} ${found === 1 ? "item" : "items"} found` : "Nothing on the menu matches that. Try another word.")}
+          </p>
+        </div>
+
+        {shown.map((c) => (
           <section key={c.id} id={c.id} aria-labelledby={`${c.id}-title`} className="menu-section mb-12">
             <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <h2 id={`${c.id}-title`} className="font-display text-3xl font-bold text-ink">
