@@ -13,6 +13,10 @@ import { useStore } from "./StoreProvider";
 type OrderType = "pickup" | "delivery";
 type Errors = Partial<Record<"branch" | "name" | "phone" | "address", string>>;
 
+const demoNote = isWhatsAppNumberPlaceholder
+  ? "Demo mode: you choose who gets the message. Nothing goes to Imbiss."
+  : "Demo mode: orders go to the demo number, not to Imbiss.";
+
 const inputClass =
   "mt-1 w-full rounded-xl border-2 border-ink/15 bg-white px-3 py-2.5 text-base text-ink placeholder:text-ink/40 focus:border-ink focus:outline-none aria-[invalid=true]:border-red-700";
 
@@ -24,11 +28,11 @@ export function CartDrawer() {
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
   const [errors, setErrors] = useState<Errors>({});
-  const [sent, setSent] = useState(false);
+  const [sentUrl, setSentUrl] = useState<string | null>(null);
 
   const close = useCallback(() => {
     setCartOpen(false);
-    setSent(false);
+    setSentUrl(null);
   }, [setCartOpen]);
 
   function validate(): Errors {
@@ -55,19 +59,23 @@ export function CartDrawer() {
       address: address.trim(),
       notes: notes.trim(),
     });
-    window.open(buildWhatsAppUrl(message), "_blank", "noopener,noreferrer");
-    setSent(true);
+    const url = buildWhatsAppUrl(message);
+    window.open(url, "_blank", "noopener,noreferrer");
+    setSentUrl(url);
   }
 
-  if (sent) {
+  if (sentUrl) {
     return (
       <Sheet open={cartOpen} onClose={close} title="Order ready to send">
         <div className="py-6 text-center">
           <div className="text-6xl" aria-hidden>📲</div>
-          <p className="mt-4 font-display text-2xl font-bold">WhatsApp is open</p>
+          <p className="mt-4 font-display text-2xl font-bold">Finish in WhatsApp</p>
           <p className="mx-auto mt-2 max-w-xs text-sm text-ink/70">
-            Hit send in WhatsApp to place the order. Demo mode: it goes to the demo number, not to Imbiss.
+            Your order is ready as a message. {demoNote}
           </p>
+          <a href={sentUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-semibold underline">
+            WhatsApp did not open? Open it here
+          </a>
           <div className="mt-6 flex flex-col gap-3">
             <button
               type="button"
@@ -79,7 +87,7 @@ export function CartDrawer() {
             >
               Start a new order
             </button>
-            <button type="button" onClick={() => setSent(false)} className="rounded-full px-5 py-3 font-semibold underline">
+            <button type="button" onClick={() => setSentUrl(null)} className="rounded-full px-5 py-3 font-semibold underline">
               Back to cart
             </button>
           </div>
@@ -121,12 +129,7 @@ export function CartDrawer() {
           >
             <span aria-hidden>💬</span> Send order on WhatsApp
           </button>
-          <p className="mt-2 text-center text-xs text-ink/70">Demo mode: orders go to the demo number, not to Imbiss</p>
-          {isWhatsAppNumberPlaceholder && (
-            <p className="mt-1 text-center text-xs font-semibold text-red-800">
-              Set DEMO_WHATSAPP_NUMBER in lib/config.ts before demoing.
-            </p>
-          )}
+          <p className="mt-2 text-center text-xs text-ink/70">{demoNote}</p>
         </div>
       }
     >
@@ -135,6 +138,11 @@ export function CartDrawer() {
         <div className="text-sm">
           <span className="text-ink/70">Ordering from</span>{" "}
           <strong>{branch ? branch.name : "No branch picked"}</strong>
+          {errors.branch && !branch && (
+            <p role="alert" className="font-medium text-red-800">
+              {errors.branch}
+            </p>
+          )}
         </div>
         <button type="button" onClick={() => setPickerOpen(true)} className="text-sm font-semibold underline">
           {branch ? "Change" : "Pick"}

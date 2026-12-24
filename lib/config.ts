@@ -3,7 +3,8 @@
 // ─────────────────────────────────────────────────────────────
 
 /**
- * WhatsApp number that receives demo orders.
+ * WhatsApp number that receives demo orders. While this is not a real number,
+ * WhatsApp opens with the order text and asks who to send it to.
  * Country code + number, digits only, no "+" and no leading 0.
  * Example for 0300 1234567 → "923001234567"
  */
@@ -17,7 +18,6 @@ export const BRAND = {
   tagline: "Every bite, a different vibe",
   funLine: "Attendance low, appetite high",
   hours: "12pm – 2am",
-  city: "Lahore",
 };
 
 export const INSTAGRAM = {
