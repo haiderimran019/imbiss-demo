@@ -1,100 +1,64 @@
-# Imbiss: ordering site concept demo
+# Imbiss ordering site (unofficial demo)
 
-An **unofficial** concept demo of a mobile-first ordering site for Imbiss (Lahore), made by Haider Imran to pitch to the owner.
-It takes no real orders or payments. Orders open as a WhatsApp message to a demo number. All pages are `noindex, nofollow` and `robots.txt` blocks all crawlers.
+A phone-first ordering site for Imbiss, a burger place in Lahore, made as a concept to show the
+owner.
 
-Next.js (App Router) + TypeScript + Tailwind CSS v4. No backend, no database.
+**Live demo:** https://haiderimran019.github.io/imbiss-demo/
 
-## Run it locally
+> **Unofficial.** Made by Haider Imran. Not affiliated with or endorsed by Imbiss. It takes no real
+> orders or payments, and it asks search engines not to list it.
+
+![The menu page with category tabs, a search box and burger cards](docs/screenshot.png)
+
+## What you can do
+
+- Pick a branch, browse 32 menu items and search them by name, ingredient or tag.
+- Choose a size, change quantities and see the total.
+- Check out for pickup or delivery. The order opens in WhatsApp as a ready-made message.
+- Collect stamps on a loyalty card. The 6th burger is free.
+- See what an owner page could look like, with made-up numbers.
+
+## How it works
+
+- Built with Next.js, TypeScript and Tailwind CSS, and exported as plain static files.
+- There is no server and no database. The cart, branch and stamps are saved in your browser.
+- A saved cart is rebuilt from the current menu when the page loads, so it never shows an old price.
+- The menu, reviews and owner numbers are simple files in `data/`. Brand text and branches are in
+  `lib/config.ts`.
+- Every push to `main` is linted, tested and published to GitHub Pages.
+
+## Run it
+
+You need Node.js 22.18 or newer.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. Use your browser's phone view (375px) to see it the way customers would.
-
-## Hosting
-
-### GitHub Pages (set up)
-The site is a static export (`output: "export"` in `next.config.ts`). The workflow in `.github/workflows/pages.yml` rebuilds and publishes it on every push to `main`:
+Open http://localhost:3000 and use your browser's phone view. To check and build it:
 
 ```bash
-git add -A && git commit -m "Update menu" && git push
+npm run lint
+npm test
+npm run build
 ```
 
-Progress shows in the repo's **Actions** tab, and the site updates about a minute later.
+The finished site is in `out/`. Any static file server can show it, for example
+`python3 -m http.server -d out`.
 
-### Vercel (optional)
-Import the repo at https://vercel.com/new and click **Deploy**; no settings needed.
+Want to change the menu, colours or WhatsApp number? See [docs/customise.md](docs/customise.md).
 
-> `npm run dev` is the way to preview locally. `npm start` does not work with a static export; to test the built site, run `npx serve out` after `npm run build`.
+## Limits
 
-## Change the WhatsApp number
+- No WhatsApp number is set, so WhatsApp asks you who to send the order to. Nothing reaches Imbiss.
+- Tenders, drinks and deals are samples and are marked that way. The other items and prices were
+  copied from the restaurant's Instagram menu and may be out of date.
+- The reviews are real Google reviews from December 2026, some shortened. They do not update.
+- Stamps are a demo. Anyone can add one, and they stay in one browser.
+- The tests cover menu search, the saved cart and the menu data, not the pages themselves.
 
-Edit `lib/config.ts`:
+## Licence
 
-```ts
-export const DEMO_WHATSAPP_NUMBER = "923001234567"; // country code + number, digits only
-```
-
-Until you change it, the cart shows a red reminder under the button.
-
-## Change the menu
-
-Edit `data/menu.ts`. Each category has `items`; each item looks like:
-
-```ts
-{
-  id: "classic-beef",            // unique, lowercase-with-dashes
-  name: "Classic Beef",
-  description: "Australian beef, cheese, …",
-  options: sd(780, 1130),        // Single / Double prices; or one(890) for a single price
-  emoji: "🍔",                   // shown on the placeholder image
-  image: "/menu/classic-beef.jpg", // optional: put the photo in public/menu/
-  tag: "Best seller",            // optional badge
-}
-```
-
-- Custom sizes: `options: [{ label: "3 pcs", price: 690 }, { label: "5 pcs", price: 1090 }]`
-- Category tabs follow the order of the `MENU` array.
-- Burgers, wraps, wings, pasta, fries and sauces were copied from the Menu highlight on @imbiss.pk. **Tenders, Drinks and Deals are placeholders** (marked `PLACEHOLDER` in the file).
-
-## Change colours and fonts
-
-Colours live in `app/globals.css` under `@theme`:
-
-| Token | Value | Used for |
-|---|---|---|
-| `--color-cream` | `#f3eee3` | Page background, text on dark |
-| `--color-paper` | `#fffdf8` | Cards |
-| `--color-teal` | `#5e7f86` | Logo teal: hero, active elements |
-| `--color-teal-deep` | `#46636a` | Teal surfaces with small text (stamp card) |
-| `--color-teal-dark` | `#2f474d` | Header, footer, active tab, selected size |
-| `--color-teal-soft` | `#dfe8e9` | Light teal chips |
-| `--color-ink` | `#0f1a1c` | Body text, buttons, "How it works" band |
-| `--color-cheese` | `#f2b544` | Highlights: banner, badges, stamps, rewards |
-| `--color-chipotle` | `#c2410c` | Prices, "Spicy" tag, small labels |
-
-Use them in classes as `bg-teal`, `text-cream`, `bg-ink` and so on.
-Fonts (Fredoka for headlines, Inter for body) are set in `app/layout.tsx`.
-
-Item photos in `public/menu/` were cropped from the Imbiss menu board; drinks still use emoji placeholders.
-
-## Other things to edit
-
-- Brand text, hours, branches, branch phones, Instagram link: `lib/config.ts`
-- Branch maps: `mapQuery` on each branch in `lib/config.ts` (an address or "lat,lng" pins it exactly)
-- Owner dashboard numbers (sample data): `data/owner-stats.ts`
-- Demo banner text: `components/DemoBanner.tsx`
-
-## Project layout
-
-```
-app/            pages: / (home), /menu, /club, /owner, robots.txt
-components/     UI: header, cart drawer, branch picker, menu, stamp card…
-data/           menu.ts, owner-stats.ts
-lib/            config.ts, whatsapp.ts (message builder), utils.ts
-```
-
-Cart, chosen branch and loyalty stamps are stored in the browser's localStorage (every access wrapped in try/catch, so private mode still works).
+No licence has been chosen for the code. The Imbiss name and menu photos belong to Imbiss, and the
+reviews belong to their authors.
