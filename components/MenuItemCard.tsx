@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import type { MenuItem } from "@/data/menu";
+import { lineKey } from "@/lib/cart";
 import { formatRs } from "@/lib/utils";
 import { FoodImage } from "./FoodImage";
 import { QtyStepper } from "./QtyStepper";
-import { lineKey, useStore } from "./StoreProvider";
+import { useStore } from "./StoreProvider";
 
 const tagStyle = (tag: string) =>
   tag === "Spicy" ? "bg-chipotle text-paper" : tag === "New" ? "bg-ink text-cheese" : "bg-cheese text-ink";

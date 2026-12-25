@@ -1,4 +1,4 @@
-import { DEMO_WHATSAPP_NUMBER } from "./config";
+import { DEMO_WHATSAPP_NUMBER, isWhatsAppNumberPlaceholder } from "./config";
 import { formatRs } from "./utils";
 
 export type OrderLine = {
@@ -48,5 +48,6 @@ export function buildOrderMessage(order: OrderDetails): string {
 }
 
 export function buildWhatsAppUrl(message: string): string {
-  return `https://wa.me/${DEMO_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  const number = isWhatsAppNumberPlaceholder ? "" : DEMO_WHATSAPP_NUMBER;
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }

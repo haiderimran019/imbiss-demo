@@ -4,7 +4,7 @@ import { FoodImage } from "./FoodImage";
 
 function Stars({ n, className = "" }: { n: number; className?: string }) {
   return (
-    <span className={`tracking-tight text-cheese ${className}`} aria-label={`${n} out of 5 stars`}>
+    <span role="img" className={`tracking-tight text-cheese ${className}`} aria-label={`${n} out of 5 stars`}>
       {"★".repeat(Math.round(n))}
       <span className="text-ink/20">{"★".repeat(5 - Math.round(n))}</span>
     </span>

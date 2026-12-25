@@ -7,10 +7,9 @@
 // - `image` is optional: put a photo in /public/menu/ and set
 //   image: "/menu/classic-beef.jpg". Without it a placeholder shows.
 // - Items marked "PLACEHOLDER" are made up for the demo.
-//
-// TODO: I'll replace with real items/prices from their menu: [PASTE MENU HERE]
-// (Burgers, wraps, wings, pasta, fries and sauces below were copied
-//  from the Menu highlight on @imbiss.pk; check before showing.)
+//   Their category `note` says so on the page.
+// - Burgers, wraps, wings, pasta, fries and sauces were copied from the
+//   Menu highlight on @imbiss.pk. Check them before showing the site.
 // ─────────────────────────────────────────────────────────────
 
 export type MenuOption = { label: string; price: number };
@@ -76,6 +75,7 @@ export const MENU: MenuCategory[] = [
   {
     id: "tenders",
     name: "Tenders",
+    note: "Sample prices for this demo",
     items: [
       // PLACEHOLDER prices
       { id: "nashville-tenders", name: "Nashville Tenders", emoji: "🔥", options: [{ label: "3 pcs", price: 690 }, { label: "5 pcs", price: 1090 }], description: "Hand-breaded tenders in Nashville hot oil, with a dip" },
@@ -113,6 +113,7 @@ export const MENU: MenuCategory[] = [
   {
     id: "drinks",
     name: "Drinks",
+    note: "Sample items for this demo",
     items: [
       // PLACEHOLDER items and prices
       { id: "mint-lemonade", name: "Mint Lemonade", emoji: "🍋", options: one(450), description: "Fresh lemon, mint and crushed ice" },
@@ -123,6 +124,7 @@ export const MENU: MenuCategory[] = [
   {
     id: "deals",
     name: "Deals",
+    note: "Sample deals for this demo",
     items: [
       // PLACEHOLDER deals
       { id: "student-deal", name: "Student Deal", emoji: "🎒", options: one(1150), tag: "Students", description: "Classic Beef (single) + crinkle fries + soft drink" },
